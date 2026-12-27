@@ -1,0 +1,6 @@
+{
+  "name": "Orbit — A Local-First AI Workspace",
+  "description": "Connect your own AI providers or run local models. Organize documents into searchable knowledge bases, build custom bots and use AI agents in one desktop workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
