@@ -1,13 +1,24 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { HEADER_CTA, NAV_ITEMS } from '@/data/site-content';
+import type { AuthUser } from '@/lib/auth/types';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ActionLink } from '@/components/ui/ActionLink';
+import { AuthActions } from '@/components/layout/AuthActions';
 
-export function MobileNav() {
+interface MobileNavProps {
+  user?: AuthUser | null;
+}
+
+function resolveNavHref(href: string): string {
+  return href.startsWith('#') ? `/${href}` : href;
+}
+
+export function MobileNav({ user = null }: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useIsMobile();
   const menuId = useId();
@@ -78,19 +89,20 @@ export function MobileNav() {
             <ul className="flex flex-col divide-y divide-border">
               {NAV_ITEMS.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
+                  <Link
+                    href={resolveNavHref(item.href)}
                     onClick={closeMenu}
                     className="flex min-h-[44px] items-center text-[15px] font-medium text-text-muted transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-inset"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
-            <div className="mt-4 pt-2">
+            <div className="mt-4 space-y-2.5 pt-2">
+              <AuthActions user={user} layout="mobile" onAction={closeMenu} />
               <ActionLink
-                href={HEADER_CTA.href}
+                href={resolveNavHref(HEADER_CTA.href)}
                 variant="primary"
                 size="lg"
                 onClick={closeMenu}
