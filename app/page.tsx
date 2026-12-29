@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import {
-  ArrowDown,
   ChevronDown,
-  ExternalLink,
   Layers,
   Shield,
   Sparkles,
@@ -12,7 +10,6 @@ import {
   ARCHITECTURE_COLUMNS,
   FAQ_ITEMS,
   FEATURES,
-  GITHUB_LINKS,
   HIERARCHY_LEVELS,
   KNOWLEDGE_PIPELINE,
   LOCAL_PROVIDER,
@@ -20,8 +17,8 @@ import {
 } from '@/data/site-content';
 import { getLatestRelease } from '@/lib/releases';
 import { DownloadSection } from '@/components/sections/DownloadSection';
+import { HeroDownloadCta } from '@/components/sections/HeroDownloadCta';
 import { HomeArchitectureDiagram } from '@/components/sections/HomeArchitectureDiagram';
-import { ActionLink } from '@/components/ui/ActionLink';
 import { Reveal } from '@/components/ui/Reveal';
 import { ScreenshotFrame } from '@/components/ui/ScreenshotFrame';
 import { SectionHeading } from '@/components/ui/SectionHeading';
@@ -67,23 +64,10 @@ export default async function HomePage() {
                 {SITE_INFO.positioning}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <ActionLink href="#download" variant="primary" size="lg">
-                  <ArrowDown className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {hasPublishedRelease && release.version
-                      ? `Download v${release.version}`
-                      : 'View Desktop Downloads'}
-                  </span>
-                </ActionLink>
-                <ActionLink href={GITHUB_LINKS.repository} variant="secondary" size="lg" external>
-                  <span>View on GitHub</span>
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </ActionLink>
-              </div>
+              <HeroDownloadCta release={release} />
 
               <p className="text-xs text-text-subtle">
-                Windows x64 (Primary) · Linux x64 Ubuntu 24.04 DEB · macOS Apple Silicon
+                Windows x64 (Stable) · Linux x64 Ubuntu 24.04 DEB · macOS Apple Silicon
                 (Experimental Preview)
               </p>
             </div>

@@ -38,6 +38,8 @@ export interface ReleaseManifest {
   checksumsUrl: string | null;
   assets: Record<PlatformId, ReleaseAsset | null>;
   buildManifests?: Partial<Record<PlatformId, PlatformBuildManifestAsset>>;
+  isFromCache?: boolean;
+  rateLimitResetAt?: string | null;
   errorCode?: ReleaseErrorCode;
   errorMessage?: string;
 }

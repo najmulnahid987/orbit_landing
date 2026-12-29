@@ -12,13 +12,31 @@ import {
   LINUX_DEB_DEPENDENCIES,
   SUPPORTED_PLATFORMS,
 } from '../../data/site-content';
-import type { ReleaseManifest } from '../../types/release';
-import { ActionLink } from '../ui/ActionLink';
+import type { PlatformId, ReleaseManifest } from '../../types/release';
+import { CopyChecksumButton } from '../ui/CopyChecksumButton';
 import { SectionHeading } from '../ui/SectionHeading';
 
 export interface DownloadSectionProps {
   release: ReleaseManifest;
 }
+
+const PLATFORM_SUBTITLE: Record<PlatformId, string> = {
+  'windows-x64': 'Windows x64 — NSIS installer',
+  'linux-x64': 'Ubuntu/Debian x64 — DEB package',
+  'macos-arm64': 'Apple Silicon ARM64 — DMG',
+};
+
+const PLATFORM_BADGE: Record<PlatformId, string> = {
+  'windows-x64': 'STABLE',
+  'linux-x64': 'SUPPORTED',
+  'macos-arm64': 'EXPERIMENTAL',
+};
+
+const PLATFORM_BUTTON_LABEL: Record<PlatformId, string> = {
+  'windows-x64': 'Download for Windows (.exe)',
+  'linux-x64': 'Download for Linux (.deb)',
+  'macos-arm64': 'Download for macOS (.dmg)',
+};
 
 function formatBytes(bytes: number | null): string {
   if (bytes === null || !Number.isFinite(bytes) || bytes <= 0) {
@@ -52,31 +70,45 @@ export function DownloadSection({ release }: DownloadSectionProps) {
       className="section-spacing scroll-mt-20 border-t border-border bg-bg"
     >
       <div className="site-container space-y-10">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading
             id="download-heading"
-            eyebrow="Desktop Installers"
-            title="Download Orbit"
-            description="Native desktop installers distributed directly through official GitHub Releases with verifiable SHA-256 checksums."
+            eyebrow={isAvailable && release.version ? `Orbit v${release.version}` : 'Desktop Installers'}
+            title="Get Orbit for your desktop."
+            description="Your AI workspace. On your computer. Your data stays under your control."
           />
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-muted">
             {isAvailable && release.releaseNotesUrl ? (
-              <ActionLink href={release.releaseNotesUrl} variant="secondary" size="sm" external>
-                <span>Release Notes</span>
+              <a
+                href={release.releaseNotesUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+              >
+                <span>Release notes</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </ActionLink>
+              </a>
             ) : null}
             {isAvailable && release.checksumsUrl ? (
-              <ActionLink href={release.checksumsUrl} variant="secondary" size="sm" external>
+              <a
+                href={release.checksumsUrl}
+                download="SHA256SUMS.txt"
+                className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+              >
                 <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>SHA256SUMS.txt</span>
-              </ActionLink>
+              </a>
             ) : null}
-            <ActionLink href={GITHUB_LINKS.releases} variant="secondary" size="sm" external>
+            <a
+              href={GITHUB_LINKS.releases}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-text-subtle underline-offset-4 hover:text-text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+            >
               <span>All Releases on GitHub</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </ActionLink>
+            </a>
           </div>
         </div>
 
@@ -91,16 +123,16 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-text">
-                    {release.releaseName ?? `Orbit v${release.version}`}
+                    {release.releaseName ?? `Orbit v${release.version}`} — Ready for direct
+                    download
                   </p>
                   <p className="text-sm text-text-muted">
-                    Published release available from GitHub Releases. Verify downloaded
-                    installers against <code className="text-text">SHA256SUMS.txt</code> before
-                    installation.
+                    Select your operating system below to download the official installer
+                    directly and verify its SHA-256 checksum.
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-3 text-xs text-text-muted tabular-data shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-muted tabular-data shrink-0">
                 {release.version ? (
                   <span className="rounded-control border border-border bg-bg-subtle px-2.5 py-1 text-text">
                     v{release.version}
@@ -127,18 +159,23 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-text">
-                    Unable to fetch latest release metadata
+                    Download service temporarily unavailable
                   </p>
                   <p className="text-sm text-text-muted">
                     {release.errorMessage ??
-                      'GitHub Releases metadata is temporarily unavailable. Check GitHub Releases directly to view published installers.'}
+                      'We could not reach the live GitHub Releases feed just now. Please try again shortly or open the repository releases page directly.'}
                   </p>
                 </div>
               </div>
-              <ActionLink href={GITHUB_LINKS.releases} variant="primary" size="sm" external>
+              <a
+                href={GITHUB_LINKS.releases}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control border border-border-strong bg-bg-subtle px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+              >
                 <span>Open GitHub Releases</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </ActionLink>
+              </a>
             </div>
           </div>
         ) : (
@@ -146,7 +183,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
             role="status"
             className="rounded-card border border-border bg-surface p-5 sm:p-6"
           >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <Clock
                   className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft"
@@ -154,170 +191,190 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-text">
-                    First public release is being prepared
+                    Orbit&apos;s first public release is being prepared.
                   </p>
                   <p className="text-sm text-text-muted">
-                    No public stable installers have been published yet. Direct download
-                    links and verified SHA-256 checksums will appear here automatically once
-                    published on GitHub Releases.
+                    Public desktop installers are not published yet. Direct download buttons
+                    and SHA-256 checksums will activate here automatically once published.
                   </p>
                 </div>
               </div>
-              <ActionLink href={GITHUB_LINKS.releases} variant="secondary" size="sm" external>
-                <span>Follow GitHub Releases</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </ActionLink>
             </div>
           </div>
         )}
 
-        {/* Platform Cards */}
+        {/* Platform Cards (Windows primary prominent card first) */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {SUPPORTED_PLATFORMS.map((platform) => {
             const asset = isAvailable ? release.assets[platform.id] : null;
             const manifest = isAvailable ? release.buildManifests?.[platform.id] : undefined;
-            const isExperimental = platform.supportTier === 'experimental';
+            const isWindows = platform.id === 'windows-x64';
+            const isLinux = platform.id === 'linux-x64';
+            const isExperimental = platform.id === 'macos-arm64';
+
+            const cardBorderClass = isWindows
+              ? 'border-accent/55 bg-surface shadow-[0_0_0_1px_rgba(94,80,230,0.18)]'
+              : 'border-border bg-surface';
+
+            const badgeClass = isExperimental
+              ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+              : isWindows
+                ? 'border-accent/50 bg-accent/15 text-accent-soft'
+                : 'border-border-strong bg-bg-subtle text-text-muted';
 
             return (
               <article
                 key={platform.id}
-                className="flex flex-col justify-between rounded-card border border-border bg-surface p-6"
+                className={`flex flex-col justify-between rounded-card border p-6 ${cardBorderClass}`}
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-semibold text-text">{platform.label}</h3>
-                      <p className="mt-0.5 text-xs text-text-subtle tabular-data">
-                        {platform.architecture} · {platform.installerFormat}
+                      <p className="mt-0.5 text-xs text-text-muted">
+                        {PLATFORM_SUBTITLE[platform.id]}
                       </p>
                     </div>
                     <span
-                      className={
-                        isExperimental
-                          ? 'shrink-0 rounded-control border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium uppercase tracking-wide text-amber-200'
-                          : 'shrink-0 rounded-control border border-border-strong bg-bg-subtle px-2.5 py-1 text-[11px] font-medium text-text-muted'
-                      }
+                      className={`shrink-0 rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-wider ${badgeClass}`}
                     >
-                      {isExperimental ? 'Experimental' : platform.badgeLabel}
+                      {PLATFORM_BADGE[platform.id]}
                     </span>
                   </div>
 
+                  {/* Direct Download Action */}
+                  <div className="pt-1">
+                    {isAvailable && asset ? (
+                      <a
+                        href={asset.downloadUrl}
+                        download={asset.fileName}
+                        aria-label={`${PLATFORM_BUTTON_LABEL[platform.id]} (${asset.fileName})`}
+                        className={
+                          isWindows
+                            ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+                            : isLinux
+                              ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control border border-border-strong bg-surface-elevated px-4 text-[15px] font-semibold text-text transition-colors duration-150 hover:bg-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+                              : 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control border border-amber-500/40 bg-amber-500/10 px-4 text-[15px] font-medium text-amber-100 transition-colors duration-150 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+                        }
+                      >
+                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>{PLATFORM_BUTTON_LABEL[platform.id]}</span>
+                      </a>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        aria-disabled="true"
+                        className="inline-flex min-h-[46px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border bg-bg-subtle px-4 text-sm font-medium text-text-subtle"
+                      >
+                        {isAvailable
+                          ? 'Not included in this release'
+                          : isError
+                            ? 'Check GitHub Releases above'
+                            : 'Coming soon — Release not yet published'}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Metadata + Copyable SHA-256 */}
+                  {isAvailable && asset ? (
+                    <dl className="space-y-2.5 rounded-control border border-border bg-bg-subtle p-3.5 text-xs">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <dt className="text-text-subtle">Version</dt>
+                        <dd className="tabular-data font-medium text-text">
+                          v{release.version}
+                        </dd>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-3">
+                        <dt className="text-text-subtle">File size</dt>
+                        <dd className="tabular-data text-text-muted">
+                          {formatBytes(asset.fileSizeBytes)}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-text-subtle">Package file</dt>
+                        <dd className="mt-0.5 break-all font-mono text-[11px] text-text">
+                          {asset.fileName}
+                        </dd>
+                      </div>
+                      <div className="border-t border-border pt-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <dt className="text-text-subtle">SHA-256</dt>
+                          {asset.sha256 ? (
+                            <CopyChecksumButton
+                              checksum={asset.sha256}
+                              fileName={asset.fileName}
+                            />
+                          ) : null}
+                        </div>
+                        <dd className="mt-1 break-all font-mono text-[11px] text-text-muted">
+                          {asset.sha256 ?? 'Checksum unavailable'}
+                        </dd>
+                      </div>
+                    </dl>
+                  ) : null}
+
                   <p className="text-sm leading-relaxed text-text-muted">{platform.notes}</p>
 
-                  {isAvailable ? (
-                    asset ? (
-                      <dl className="space-y-2 rounded-control border border-border bg-bg-subtle p-3.5 text-xs">
-                        <div>
-                          <dt className="text-text-subtle">Installer File</dt>
-                          <dd className="mt-0.5 break-all font-mono text-text">
-                            {asset.fileName}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-text-subtle">Size</dt>
-                          <dd className="mt-0.5 tabular-data text-text-muted">
-                            {formatBytes(asset.fileSizeBytes)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-text-subtle">SHA-256</dt>
-                          <dd className="mt-0.5 break-all font-mono text-[11px] text-text-muted">
-                            {asset.sha256 ?? 'Checksum unavailable'}
-                          </dd>
-                        </div>
-                      </dl>
-                    ) : (
-                      <div className="rounded-control border border-border bg-bg-subtle p-3.5 text-xs text-text-muted">
-                        Not included in this release asset set.
-                      </div>
-                    )
-                  ) : (
-                    <div className="rounded-control border border-border bg-bg-subtle p-3.5 text-xs text-text-muted">
-                      {isError
-                        ? 'Download link unavailable while GitHub API is unreachable.'
-                        : 'Awaiting public release publication.'}
-                    </div>
-                  )}
-
-                  {platform.id === 'windows-x64' ? (
+                  {isWindows ? (
                     <p className="flex items-start gap-2 text-xs leading-relaxed text-text-subtle">
                       <ShieldAlert
                         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-text-muted"
                         aria-hidden="true"
                       />
                       <span>
-                        Unsigned Windows installer: SmartScreen may prompt until publisher
-                        reputation or code signing is added. Verify checksum with{' '}
-                        <code className="text-text-muted">Get-FileHash</code>.
+                        Unsigned Authenticode installer: Windows Defender SmartScreen may
+                        warn about an unknown publisher. Verify the SHA-256 hash before
+                        running.
                       </span>
                     </p>
                   ) : null}
 
-                  {platform.id === 'linux-x64' ? (
-                    <details className="text-xs text-text-subtle">
-                      <summary className="cursor-pointer font-medium text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm">
-                        Ubuntu 24.04 x64 package dependencies
-                      </summary>
-                      <p className="mt-2 font-mono text-[11px] leading-relaxed text-text-subtle">
-                        {LINUX_DEB_DEPENDENCIES.join(', ')}
+                  {isLinux ? (
+                    <div className="space-y-2 text-xs text-text-subtle">
+                      <p>
+                        Verified in CI on Ubuntu 24.04 LTS x64. Install via:{' '}
+                        <code className="text-text-muted">
+                          sudo apt install ./{asset?.fileName ?? 'Orbit-linux-amd64.deb'}
+                        </code>
                       </p>
-                    </details>
+                      <details>
+                        <summary className="cursor-pointer font-medium text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm">
+                          Required Debian runtime dependencies
+                        </summary>
+                        <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-text-subtle">
+                          {LINUX_DEB_DEPENDENCIES.join(', ')}
+                        </p>
+                      </details>
+                    </div>
                   ) : null}
 
-                  {platform.id === 'macos-arm64' ? (
-                    <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-200/80">
+                  {isExperimental ? (
+                    <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-200/85">
                       <AlertTriangle
                         className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300"
                         aria-hidden="true"
                       />
                       <span>
-                        Experimental unsigned &amp; unnotarized Apple Silicon preview: macOS
-                        Gatekeeper warns by default, and Keychain ACL persistence across
-                        upgrades is unverified.
+                        Unsigned and unnotarized preview: macOS Gatekeeper warns or blocks
+                        opening by default, and Keychain ACL persistence across updates is
+                        unverified.
                       </span>
                     </p>
                   ) : null}
                 </div>
 
-                <div className="mt-6 space-y-2 pt-2 border-t border-border">
-                  {asset ? (
-                    <>
-                      <ActionLink
-                        href={asset.downloadUrl}
-                        variant={isExperimental ? 'secondary' : 'primary'}
-                        size="md"
-                        external
-                        className="w-full"
-                      >
-                        <Download className="h-4 w-4" aria-hidden="true" />
-                        <span>
-                          Download {isExperimental ? 'Experimental DMG' : platform.shortLabel}
-                        </span>
-                      </ActionLink>
-                      {manifest ? (
-                        <div className="text-center">
-                          <ActionLink
-                            href={manifest.downloadUrl}
-                            variant="text"
-                            size="sm"
-                            external
-                            className="text-xs text-text-subtle hover:text-text-muted"
-                          >
-                            {manifest.fileName}
-                          </ActionLink>
-                        </div>
-                      ) : null}
-                    </>
-                  ) : (
-                    <span className="inline-flex h-10 w-full items-center justify-center rounded-control border border-border bg-bg-subtle px-4 text-sm font-medium text-text-subtle">
-                      {isAvailable
-                        ? 'Download not included'
-                        : isError
-                          ? 'Unavailable'
-                          : 'Awaiting public release'}
-                    </span>
-                  )}
-                </div>
+                {manifest ? (
+                  <div className="mt-5 border-t border-border pt-3 text-center">
+                    <a
+                      href={manifest.downloadUrl}
+                      download={manifest.fileName}
+                      className="text-xs text-text-subtle underline-offset-4 hover:text-text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+                    >
+                      {manifest.fileName}
+                    </a>
+                  </div>
+                ) : null}
               </article>
             );
           })}
