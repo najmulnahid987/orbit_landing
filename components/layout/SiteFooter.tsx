@@ -6,6 +6,10 @@ import {
   SUPPORTED_PLATFORMS,
 } from '@/data/site-content';
 
+function resolveFooterHref(href: string): string {
+  return href.startsWith('#') ? `/${href}` : href;
+}
+
 export function SiteFooter() {
   const currentYear = new Date().getFullYear();
 
@@ -32,19 +36,19 @@ export function SiteFooter() {
             <ul className="space-y-2.5 text-sm">
               {FOOTER_NAVIGATION.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
+                  <Link
+                    href={resolveFooterHref(item.href)}
                     className="inline-flex min-h-[28px] items-center text-text-muted transition-colors duration-150 hover:text-text underline-offset-4 hover:underline"
                   >
                     {item.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
           {/* Supported desktop platforms */}
-          <div className="md:col-span-3 space-y-3">
+          <div className="md:col-span-2 space-y-3">
             <h3 className="font-sans text-[13px] font-medium text-text">Platforms</h3>
             <ul className="space-y-2.5 text-sm text-text-muted">
               {SUPPORTED_PLATFORMS.map((platform) => (
@@ -55,8 +59,8 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Reserved resource links (no invented URLs) */}
-          <div className="md:col-span-2 space-y-3">
+          {/* Verified external resources */}
+          <div className="md:col-span-3 space-y-3">
             <h3 className="font-sans text-[13px] font-medium text-text">Resources</h3>
             <ul className="space-y-2.5 text-sm">
               {FOOTER_RESOURCES.map((resource) => (
@@ -83,10 +87,10 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-border pt-6 text-[13px] text-text-subtle sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {currentYear} {SITE_INFO.name}</p>
           <p>
-            {SUPPORTED_PLATFORMS.map((p) => p.shortLabel).join(' · ')}
+            &copy; {currentYear} {SITE_INFO.name}
           </p>
+          <p>{SUPPORTED_PLATFORMS.map((p) => p.shortLabel).join(' · ')}</p>
         </div>
       </div>
     </footer>
