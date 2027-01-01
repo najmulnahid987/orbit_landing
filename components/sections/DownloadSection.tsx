@@ -14,7 +14,6 @@ import {
 } from '../../data/site-content';
 import type { PlatformId, ReleaseManifest } from '../../types/release';
 import { CopyChecksumButton } from '../ui/CopyChecksumButton';
-import { SectionHeading } from '../ui/SectionHeading';
 
 export interface DownloadSectionProps {
   release: ReleaseManifest;
@@ -67,16 +66,22 @@ export function DownloadSection({ release }: DownloadSectionProps) {
     <section
       id="download"
       aria-labelledby="download-heading"
-      className="section-spacing scroll-mt-20 border-t border-border bg-bg"
+      className="section-spacing scroll-mt-24 border-b border-border bg-bg-subtle"
     >
-      <div className="site-container space-y-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <SectionHeading
-            id="download-heading"
-            eyebrow={isAvailable && release.version ? `Orbit v${release.version}` : 'Desktop Installers'}
-            title="Get Orbit for your desktop."
-            description="Your AI workspace. On your computer. Your data stays under your control."
-          />
+      <div className="site-container space-y-10 md:space-y-12">
+        {/* Section Header + Operational Release Links */}
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="heading-stack max-w-2xl items-start">
+            <p className="inline-flex items-center rounded-button border border-border bg-surface px-3 py-1 text-xs font-medium tracking-[var(--tracking-label)] text-text-subtle">
+              Eyebrow placeholder
+            </p>
+            <h2 id="download-heading" className="text-text">
+              Section heading goes here
+            </h2>
+            <p className="max-w-[58ch] text-base leading-relaxed text-text-muted">
+              Section description goes here
+            </p>
+          </div>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-text-muted">
             {isAvailable && release.releaseNotesUrl ? (
@@ -84,7 +89,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                 href={release.releaseNotesUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+                className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <span>Release notes</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -94,7 +99,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
               <a
                 href={release.checksumsUrl}
                 download="SHA256SUMS.txt"
-                className="inline-flex items-center gap-1.5 underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+                className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <FileCheck2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>SHA256SUMS.txt</span>
@@ -104,7 +109,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
               href={GITHUB_LINKS.releases}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-text-subtle underline-offset-4 hover:text-text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+              className="inline-flex items-center gap-1.5 rounded-sm text-text-subtle underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <span>All Releases on GitHub</span>
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -114,11 +119,11 @@ export function DownloadSection({ release }: DownloadSectionProps) {
 
         {/* Release Status Banner */}
         {isAvailable ? (
-          <div className="rounded-card border border-border-strong bg-surface p-5 sm:p-6">
+          <div className="rounded-card border border-border bg-surface p-5 shadow-subtle sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
@@ -132,14 +137,14 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-muted tabular-data shrink-0">
+              <div className="tabular-data flex shrink-0 flex-wrap items-center gap-2 text-xs text-text-muted">
                 {release.version ? (
-                  <span className="rounded-control border border-border bg-bg-subtle px-2.5 py-1 text-text">
+                  <span className="rounded-button border border-border bg-bg-subtle px-3 py-1 font-medium text-text">
                     v{release.version}
                   </span>
                 ) : null}
                 {formattedDate ? (
-                  <span className="rounded-control border border-border bg-bg-subtle px-2.5 py-1">
+                  <span className="rounded-button border border-border bg-bg-subtle px-3 py-1">
                     {formattedDate}
                   </span>
                 ) : null}
@@ -149,12 +154,12 @@ export function DownloadSection({ release }: DownloadSectionProps) {
         ) : isError ? (
           <div
             role="status"
-            className="rounded-card border border-amber-500/35 bg-surface p-5 sm:p-6"
+            className="rounded-card border border-amber-300 bg-surface p-5 shadow-subtle sm:p-6"
           >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <AlertTriangle
-                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-300"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-amber-700"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
@@ -171,7 +176,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                 href={GITHUB_LINKS.releases}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-control border border-border-strong bg-bg-subtle px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-button border border-border-strong bg-button-secondary px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-button-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <span>Open GitHub Releases</span>
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -181,21 +186,22 @@ export function DownloadSection({ release }: DownloadSectionProps) {
         ) : (
           <div
             role="status"
-            className="rounded-card border border-border bg-surface p-5 sm:p-6"
+            className="rounded-card border border-border bg-surface p-5 shadow-subtle sm:p-6"
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
                 <Clock
-                  className="mt-0.5 h-5 w-5 shrink-0 text-accent-soft"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-text-subtle"
                   aria-hidden="true"
                 />
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-text">
-                    Orbit&apos;s first public release is being prepared.
+                    Get Orbit for your desktop.
                   </p>
                   <p className="text-sm text-text-muted">
-                    Public desktop installers are not published yet. Direct download buttons
-                    and SHA-256 checksums will activate here automatically once published.
+                    Orbit&apos;s first public release is being prepared. Direct download
+                    buttons and SHA-256 checksums will activate here automatically once
+                    published.
                   </p>
                 </div>
               </div>
@@ -203,8 +209,8 @@ export function DownloadSection({ release }: DownloadSectionProps) {
           </div>
         )}
 
-        {/* Platform Cards (Windows primary prominent card first) */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        {/* Platform Cards */}
+        <div className="grid grid-cols-1 gap-6 md:mx-auto md:max-w-2xl lg:mx-0 lg:max-w-none lg:grid-cols-3">
           {SUPPORTED_PLATFORMS.map((platform) => {
             const asset = isAvailable ? release.assets[platform.id] : null;
             const manifest = isAvailable ? release.buildManifests?.[platform.id] : undefined;
@@ -212,22 +218,22 @@ export function DownloadSection({ release }: DownloadSectionProps) {
             const isLinux = platform.id === 'linux-x64';
             const isExperimental = platform.id === 'macos-arm64';
 
-            const cardBorderClass = isWindows
-              ? 'border-accent/55 bg-surface shadow-[0_0_0_1px_rgba(94,80,230,0.18)]'
-              : 'border-border bg-surface';
+            const cardClass = isWindows
+              ? 'border-border-strong bg-surface shadow-card'
+              : 'border-border bg-surface shadow-subtle';
 
             const badgeClass = isExperimental
-              ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
+              ? 'border-amber-300 bg-amber-50 text-amber-900'
               : isWindows
-                ? 'border-accent/50 bg-accent/15 text-accent-soft'
-                : 'border-border-strong bg-bg-subtle text-text-muted';
+                ? 'border-border-strong bg-button-primary text-button-primary-text'
+                : 'border-border bg-bg-subtle text-text-muted';
 
             return (
               <article
                 key={platform.id}
-                className={`flex flex-col justify-between rounded-card border p-6 ${cardBorderClass}`}
+                className={`flex flex-col justify-between rounded-card border p-6 ${cardClass}`}
               >
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-lg font-semibold text-text">{platform.label}</h3>
@@ -236,14 +242,14 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-control border px-2.5 py-1 text-[11px] font-semibold tracking-wider ${badgeClass}`}
+                      className={`shrink-0 rounded-button border px-2.5 py-0.5 text-[11px] font-semibold tracking-wider ${badgeClass}`}
                     >
                       {PLATFORM_BADGE[platform.id]}
                     </span>
                   </div>
 
                   {/* Direct Download Action */}
-                  <div className="pt-1">
+                  <div>
                     {isAvailable && asset ? (
                       <a
                         href={asset.downloadUrl}
@@ -251,10 +257,10 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                         aria-label={`${PLATFORM_BUTTON_LABEL[platform.id]} (${asset.fileName})`}
                         className={
                           isWindows
-                            ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control bg-accent px-4 text-[15px] font-semibold text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+                            ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-button bg-button-primary px-4 text-sm font-medium text-button-primary-text transition-colors duration-150 hover:bg-button-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface xl:text-[15px]'
                             : isLinux
-                              ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control border border-border-strong bg-surface-elevated px-4 text-[15px] font-semibold text-text transition-colors duration-150 hover:bg-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
-                              : 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-control border border-amber-500/40 bg-amber-500/10 px-4 text-[15px] font-medium text-amber-100 transition-colors duration-150 hover:bg-amber-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-bg'
+                              ? 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-button border border-border-strong bg-button-secondary px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-button-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface xl:text-[15px]'
+                              : 'inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-button border border-amber-300 bg-amber-50 px-4 text-sm font-medium text-amber-950 transition-colors duration-150 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface xl:text-[15px]'
                         }
                       >
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -265,7 +271,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                         type="button"
                         disabled
                         aria-disabled="true"
-                        className="inline-flex min-h-[46px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-control border border-border bg-bg-subtle px-4 text-sm font-medium text-text-subtle"
+                        className="inline-flex min-h-[46px] w-full cursor-not-allowed items-center justify-center gap-2 rounded-button border border-border bg-bg-subtle px-4 text-sm font-medium text-text-subtle"
                       >
                         {isAvailable
                           ? 'Not included in this release'
@@ -276,16 +282,16 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                     )}
                   </div>
 
-                  {/* Metadata + Copyable SHA-256 */}
+                  {/* Release Metadata & Checksum Layout */}
                   {isAvailable && asset ? (
-                    <dl className="space-y-2.5 rounded-control border border-border bg-bg-subtle p-3.5 text-xs">
-                      <div className="flex items-baseline justify-between gap-3">
+                    <dl className="space-y-2.5 rounded-component border border-border bg-bg-subtle p-4 text-xs">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <dt className="text-text-subtle">Version</dt>
                         <dd className="tabular-data font-medium text-text">
                           v{release.version}
                         </dd>
                       </div>
-                      <div className="flex items-baseline justify-between gap-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                         <dt className="text-text-subtle">File size</dt>
                         <dd className="tabular-data text-text-muted">
                           {formatBytes(asset.fileSizeBytes)}
@@ -297,7 +303,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                           {asset.fileName}
                         </dd>
                       </div>
-                      <div className="border-t border-border pt-2">
+                      <div className="border-t border-border pt-2.5">
                         <div className="flex items-center justify-between gap-2">
                           <dt className="text-text-subtle">SHA-256</dt>
                           {asset.sha256 ? (
@@ -307,7 +313,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                             />
                           ) : null}
                         </div>
-                        <dd className="mt-1 break-all font-mono text-[11px] text-text-muted">
+                        <dd className="mt-1.5 break-all font-mono text-[11px] text-text-muted">
                           {asset.sha256 ?? 'Checksum unavailable'}
                         </dd>
                       </div>
@@ -334,12 +340,12 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                     <div className="space-y-2 text-xs text-text-subtle">
                       <p>
                         Verified in CI on Ubuntu 24.04 LTS x64. Install via:{' '}
-                        <code className="text-text-muted">
+                        <code className="break-all text-text-muted">
                           sudo apt install ./{asset?.fileName ?? 'Orbit-linux-amd64.deb'}
                         </code>
                       </p>
                       <details>
-                        <summary className="cursor-pointer font-medium text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm">
+                        <summary className="inline-flex min-h-[36px] cursor-pointer items-center rounded-sm py-1 font-medium text-text-muted transition-colors hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
                           Required Debian runtime dependencies
                         </summary>
                         <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-text-subtle">
@@ -350,9 +356,9 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                   ) : null}
 
                   {isExperimental ? (
-                    <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-200/85">
+                    <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-900">
                       <AlertTriangle
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300"
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700"
                         aria-hidden="true"
                       />
                       <span>
@@ -369,7 +375,7 @@ export function DownloadSection({ release }: DownloadSectionProps) {
                     <a
                       href={manifest.downloadUrl}
                       download={manifest.fileName}
-                      className="text-xs text-text-subtle underline-offset-4 hover:text-text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft rounded-sm"
+                      className="rounded-sm text-xs text-text-subtle underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                     >
                       {manifest.fileName}
                     </a>

@@ -68,9 +68,9 @@ export const SITE_INFO = {
 } as const;
 
 export const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'Features', href: '#features' },
+  { label: 'Features', href: '#overview' },
   { label: 'Knowledge', href: '#knowledge' },
-  { label: 'Architecture', href: '#architecture' },
+  { label: 'Canvas', href: '#canvas' },
   { label: 'FAQ', href: '#faq' },
 ] as const;
 

@@ -1,26 +1,64 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, useSyncExternalStore, type MouseEvent } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
-import { HEADER_CTA, NAV_ITEMS } from '@/data/site-content';
 import type { AuthUser } from '@/lib/auth/types';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { ActionLink } from '@/components/ui/ActionLink';
+import { cn } from '@/lib/utils';
 import { AuthActions } from '@/components/layout/AuthActions';
+
+export interface HeaderNavLink {
+  id: string;
+  label: string;
+  href: string;
+}
 
 interface MobileNavProps {
   user?: AuthUser | null;
+  links?: readonly HeaderNavLink[];
+  isScrolled?: boolean;
+  activeSection?: string | null;
+  onNavClick?: (event: MouseEvent<HTMLAnchorElement>, sectionId: string) => void;
+  downloadHref?: string;
+  downloadFileName?: string;
+  onDownloadClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
 }
 
-function resolveNavHref(href: string): string {
-  return href.startsWith('#') ? `/${href}` : href;
+const DEFAULT_LINKS: readonly HeaderNavLink[] = [
+  { id: 'overview', label: 'Features', href: '/#overview' },
+  { id: 'canvas', label: 'How it works', href: '/#canvas' },
+  { id: 'download', label: 'Download', href: '/#download' },
+  { id: 'quick-chat', label: 'About', href: '/#quick-chat' },
+];
+
+function subscribeNoop(): () => void {
+  return () => {};
 }
 
-export function MobileNav({ user = null }: MobileNavProps) {
+function getClientMounted(): boolean {
+  return true;
+}
+
+function getServerMounted(): boolean {
+  return false;
+}
+
+export function MobileNav({
+  user = null,
+  links = DEFAULT_LINKS,
+  isScrolled = false,
+  activeSection = null,
+  onNavClick,
+  downloadHref = '/#download',
+  downloadFileName,
+  onDownloadClick,
+}: MobileNavProps) {
   const [isOpen, setIsOpen] = useState(false);
   const isMobile = useIsMobile();
+  const isMounted = useSyncExternalStore(subscribeNoop, getClientMounted, getServerMounted);
   const menuId = useId();
   const isMenuVisible = isOpen && isMobile;
 
@@ -66,54 +104,107 @@ export function MobileNav({ user = null }: MobileNavProps) {
         aria-expanded={isMenuVisible}
         aria-controls={menuId}
         aria-label={isMenuVisible ? 'Close navigation menu' : 'Open navigation menu'}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-surface text-text transition-colors duration-150 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+        className={cn(
+          'inline-flex items-center justify-center rounded-button border border-border bg-surface text-text transition-[width,height,background-color] duration-200 hover:bg-surface-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+          isScrolled ? 'h-9 w-9 min-h-[36px] min-w-[36px]' : 'h-10 w-10'
+        )}
       >
         {isMenuVisible ? (
-          <X className="h-5 w-5" aria-hidden="true" />
+          <X className="h-4.5 w-4.5" aria-hidden="true" />
         ) : (
-          <Menu className="h-5 w-5" aria-hidden="true" />
+          <Menu className="h-4.5 w-4.5" aria-hidden="true" />
         )}
       </button>
 
-      <AnimatePresence>
-        {isMenuVisible ? (
-          <motion.nav
-            id={menuId}
-            aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 top-16 z-40 border-b border-border bg-bg px-5 pb-6 pt-3 shadow-lg shadow-black/40"
-          >
-            <ul className="flex flex-col divide-y divide-border">
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={resolveNavHref(item.href)}
+      {isMounted
+        ? createPortal(
+            <AnimatePresence>
+              {isMenuVisible ? (
+                <>
+                  <motion.div
+                    aria-hidden="true"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
                     onClick={closeMenu}
-                    className="flex min-h-[44px] items-center text-[15px] font-medium text-text-muted transition-colors duration-150 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-inset"
+                    className="fixed inset-0 z-40 h-[100dvh] bg-text/20 backdrop-blur-[2px]"
+                  />
+                  <motion.nav
+                    id={menuId}
+                    aria-label="Mobile navigation"
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                    className={cn(
+                      'fixed z-40 overflow-y-auto overscroll-contain border border-border bg-bg px-5 pb-6 pt-3 shadow-card',
+                      isScrolled
+                        ? 'inset-x-3 top-[74px] max-h-[calc(100dvh-5.5rem)] rounded-card'
+                        : 'inset-x-0 top-16 max-h-[calc(100dvh-4rem)] rounded-none border-x-0 border-t-0'
+                    )}
                   >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4 space-y-2.5 pt-2">
-              <AuthActions user={user} layout="mobile" onAction={closeMenu} />
-              <ActionLink
-                href={resolveNavHref(HEADER_CTA.href)}
-                variant="primary"
-                size="lg"
-                onClick={closeMenu}
-                className="w-full"
-              >
-                {HEADER_CTA.label}
-              </ActionLink>
-            </div>
-          </motion.nav>
-        ) : null}
-      </AnimatePresence>
+                    <ul className="flex flex-col divide-y divide-border">
+                      {links.map((item) => {
+                        const isActive = activeSection === item.id;
+                        return (
+                          <li key={item.id}>
+                            <Link
+                              href={item.href}
+                              aria-current={isActive ? 'location' : undefined}
+                              onClick={(event) => {
+                                onNavClick?.(event, item.id);
+                                closeMenu();
+                              }}
+                              className={cn(
+                                'flex min-h-[44px] items-center justify-between text-[15px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-inset',
+                                isActive ? 'text-text' : 'text-text-muted hover:text-text'
+                              )}
+                            >
+                              <span>{item.label}</span>
+                              {isActive ? (
+                                <span
+                                  className="h-1.5 w-1.5 rounded-full bg-text"
+                                  aria-hidden="true"
+                                />
+                              ) : null}
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <div className="mt-4 space-y-2.5 pt-2">
+                      <AuthActions user={user} layout="mobile" onAction={closeMenu} />
+                      {downloadFileName ? (
+                        <a
+                          href={downloadHref}
+                          download={downloadFileName}
+                          onClick={closeMenu}
+                          aria-label={`Download Orbit (${downloadFileName})`}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-button bg-button-primary px-5 text-[15px] font-medium text-button-primary-text transition-colors duration-150 hover:bg-button-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        >
+                          Download Orbit
+                        </a>
+                      ) : (
+                        <Link
+                          href={downloadHref}
+                          onClick={(event) => {
+                            onDownloadClick?.(event);
+                            closeMenu();
+                          }}
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-button bg-button-primary px-5 text-[15px] font-medium text-button-primary-text transition-colors duration-150 hover:bg-button-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        >
+                          Download Orbit
+                        </Link>
+                      )}
+                    </div>
+                  </motion.nav>
+                </>
+              ) : null}
+            </AnimatePresence>,
+            document.body
+          )
+        : null}
     </div>
   );
 }

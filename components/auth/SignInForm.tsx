@@ -52,9 +52,9 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
   }
 
   return (
-    <div className="rounded-card border border-border bg-surface p-6 sm:p-8 shadow-xl shadow-black/30">
-      <div className="space-y-2">
-        <p className="tabular-data text-xs uppercase tracking-wider text-accent-soft">
+    <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
+      <div className="space-y-2.5">
+        <p className="inline-flex items-center rounded-button border border-border bg-bg-subtle px-3 py-1 text-xs font-medium tracking-[var(--tracking-label)] text-text-subtle">
           Account access
         </p>
         <h1 className="text-2xl font-semibold tracking-tight text-text sm:text-[28px]">
@@ -69,7 +69,7 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
       {error ? (
         <div
           role="alert"
-          className="mt-5 rounded-control border border-red-500/35 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+          className="mt-5 rounded-component border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
         >
           {error}
         </div>
@@ -78,7 +78,7 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
       <div className="mt-6 space-y-5">
         <a
           href="/api/auth/google"
-          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-control border border-border-strong bg-surface-elevated px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-border/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-button border border-border-strong bg-button-secondary px-5 text-sm font-medium text-text transition-colors duration-150 hover:bg-button-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
         >
           <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -129,7 +129,7 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="you@example.com"
                 disabled={isSubmitting}
-                className="h-11 w-full rounded-control border border-border-strong bg-bg-subtle pl-10 pr-3.5 text-sm text-text placeholder:text-text-subtle transition-colors duration-150 focus:border-accent-soft focus:outline-none focus:ring-2 focus:ring-accent-soft/40 disabled:opacity-60"
+                className="h-11 w-full rounded-input border border-border-strong bg-bg-subtle pl-10 pr-3.5 text-sm text-text placeholder:text-text-subtle transition-colors duration-150 focus:border-text focus:outline-none focus:ring-2 focus:ring-focus-ring/20 disabled:opacity-60"
               />
             </div>
           </div>
@@ -137,7 +137,7 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-control border border-transparent bg-accent px-5 text-sm font-medium text-white transition-colors duration-150 hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-soft focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-70"
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-button bg-button-primary px-5 text-sm font-medium text-button-primary-text transition-colors duration-150 hover:bg-button-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? (
               <>
@@ -157,7 +157,7 @@ export function SignInForm({ initialError = null }: SignInFormProps) {
       <p className="mt-6 text-center text-xs text-text-subtle">
         <Link
           href="/"
-          className="text-text-muted underline-offset-4 hover:text-text hover:underline"
+          className="inline-flex min-h-[36px] items-center rounded-sm text-text-muted underline-offset-4 hover:text-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           Back to Orbit home
         </Link>
